@@ -69,7 +69,7 @@ Browser ──HTTPS──> Cloudflare Access ──tunnel──> cloudflared ─
 | Zod | One schema validates each request and gives TypeScript its type |
 | Docker Compose | One command runs the same three services anywhere |
 | GitHub Actions | CI/CD lives in the repo, free at this size |
-| Google Cloud free e2-micro VM + Cloudflare Tunnel | Free-tier server that runs the same Compose file (tuned for 1 GB); no open web ports |
+| Oracle Cloud VM (AMD, on trial credit) + Cloudflare Tunnel | Runs the same Compose file; no open web ports; can move to Oracle's Always Free Arm VM later |
 
 The full reasoning, trade-offs and alternatives are in the design guide.
 
@@ -144,7 +144,7 @@ All settings are environment variables; see [`.env.example`](.env.example). Secr
 
 ## Deployment and secure access
 
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): free Google Cloud server, fitting in 1 GB, GitHub Actions pipeline, rollbacks
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Oracle Cloud server, GitHub Actions pipeline, rollbacks
 - [docs/SECURE-ACCESS.md](docs/SECURE-ACCESS.md): Cloudflare Tunnel, Cloudflare Access login, proving unauthorised users are blocked
 
 ## Security
