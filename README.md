@@ -44,8 +44,32 @@ The demo board is created on first start. Your data is kept in a Docker volume, 
 
 ## Architecture
 
-```
-Browser ──HTTPS──> Cloudflare ──tunnel──> cloudflared ──> web (Nginx + React) ──/api──> api (Express) ──> db (PostgreSQL)
+Deploys flow from GitHub to the server; visitors reach it only through Cloudflare's tunnel (the server has no inbound web ports).
+
+```mermaid
+flowchart LR
+  dev["👩‍💻 Developer"] -->|"git push / merge PR"| gh
+
+  subgraph gh["GitHub"]
+    direction TB
+    repo["Repository<br/>(main branch)"] --> test["Actions: test<br/>type-check · API tests on Postgres · web build"]
+    test -->|"pass"| build["Actions: build<br/>amd64 Docker images"]
+    build -->|"push :commit-sha"| ghcr[("GitHub Container<br/>Registry")]
+  end
+
+  build -->|"SSH (port 22): run deploy.sh"| vm
+
+  subgraph vm["Oracle Cloud VM · Docker Compose · no inbound web ports"]
+    direction TB
+    cf["cloudflared<br/>outbound tunnel"] --> web["web<br/>Nginx + React"]
+    web -->|"/api"| api["api<br/>Express + Prisma<br/>login check (JWT cookie)"]
+    api --> db[("db<br/>PostgreSQL<br/>+ data volume")]
+  end
+
+  ghcr -.->|"docker pull"| vm
+
+  user["🌐 User's browser"] -->|"HTTPS"| edge["Cloudflare<br/>*.trycloudflare.com"]
+  edge <-->|"tunnel"| cf
 ```
 
 | Folder | What it is |
