@@ -19,6 +19,7 @@ import { useCurrentUser } from "../auth.tsx";
 import { CardModal } from "../components/CardModal.tsx";
 import { FilterBar } from "../components/FilterBar.tsx";
 import { ListColumn } from "../components/ListColumn.tsx";
+import { tileColour } from "./BoardsPage.tsx";
 import { findCard, moveCard, moveList } from "../lib/board.ts";
 import { emptyFilter, isFiltering, matchesFilter } from "../lib/filter.ts";
 import type { Activity, Board, Card, List, User } from "../types.ts";
@@ -156,7 +157,7 @@ export function BoardPage() {
   const filtering = isFiltering(filter);
 
   return (
-    <main className="board-page">
+    <main className="board-page" style={{ background: `linear-gradient(160deg, ${tileColour(board.id)}, #0f172a 140%)` }}>
       <div className="board-bar">
         <BoardTitle title={board.title} onSave={renameBoard} />
         <div className="board-bar-actions">
@@ -228,8 +229,16 @@ function BoardTitle({ title, onSave }: { title: string; onSave: (title: string) 
   );
 }
 
+/** The dashed "+ Add a list" column at the end of the board. */
 function AddList({ onAdd }: { onAdd: (title: string) => void }) {
+  const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
+  if (!open)
+    return (
+      <button className="add-list-btn" onClick={() => setOpen(true)}>
+        + Add a list
+      </button>
+    );
   return (
     <form
       className="list add-list"
@@ -239,8 +248,21 @@ function AddList({ onAdd }: { onAdd: (title: string) => void }) {
         setTitle("");
       }}
     >
-      <input placeholder="+ Add another list" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} aria-label="New list title" />
-      {title && <button className="btn btn-primary btn-small">Add list</button>}
+      <input
+        autoFocus
+        placeholder="List title"
+        value={title}
+        maxLength={200}
+        onChange={(e) => setTitle(e.target.value)}
+        onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+        aria-label="New list title"
+      />
+      <div className="row">
+        <button className="btn btn-primary btn-small">Add list</button>
+        <button type="button" className="btn btn-ghost btn-small" onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+      </div>
     </form>
   );
 }

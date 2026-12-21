@@ -44,6 +44,7 @@ export interface BoardSummary {
   archived: boolean;
   ownerId: string;
   listCount: number;
+  cardCount: number;
 }
 
 export interface Board {

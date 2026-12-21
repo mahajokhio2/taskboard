@@ -16,6 +16,15 @@ describe("boards", () => {
     await agent.get(`/api/boards/${board.id}`).expect(404);
   });
 
+  it("lists boards with their list and card counts", async () => {
+    const { agent } = await signUp();
+    const board = await boardWithLists(agent, "To do", "Done");
+    await agent.post(`/api/lists/${board.lists[0].id}/cards`).send({ title: "a" });
+    await agent.post(`/api/lists/${board.lists[1].id}/cards`).send({ title: "b" });
+    const [tile] = (await agent.get("/api/boards")).body;
+    expect([tile.listCount, tile.cardCount]).toEqual([2, 2]);
+  });
+
   it("gives new boards default labels", async () => {
     const { agent } = await signUp();
     const board = await boardWithLists(agent);

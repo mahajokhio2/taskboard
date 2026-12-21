@@ -23,6 +23,7 @@ export function ListColumn({ list, cards, onOpenCard, onAddCard, onRename, onDel
   });
   const [title, setTitle] = useState(list.title);
   const [adding, setAdding] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [newCard, setNewCard] = useState("");
 
   async function submitCard(e: FormEvent) {
@@ -52,11 +53,17 @@ export function ListColumn({ list, cards, onOpenCard, onAddCard, onRename, onDel
           onBlur={() => (title.trim() && title !== list.title ? onRename(list.id, title.trim()) : setTitle(list.title))}
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
         />
-        <span className="list-count">{cards.length}</span>
-        <button className="icon-btn" title="Delete list" aria-label={`Delete list ${list.title}`} onClick={() => onDelete(list)}>
-          ✕
+        <span className="list-count" aria-label={`${cards.length} cards`}>· {cards.length}</span>
+        <button className="icon-btn" title="List options" aria-label={`Options for list ${list.title}`} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+          ⋯
         </button>
       </header>
+      {menuOpen && (
+        <div className="menu list-menu" role="menu" onMouseLeave={() => setMenuOpen(false)}>
+          <button role="menuitem" onClick={() => { setMenuOpen(false); setAdding(true); }}>Add a card</button>
+          <button role="menuitem" className="danger" onClick={() => { setMenuOpen(false); onDelete(list); }}>Delete list…</button>
+        </div>
+      )}
 
       <SortableContext items={cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
         <ul className="card-list">

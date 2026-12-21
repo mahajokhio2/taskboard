@@ -23,9 +23,16 @@ router.get("/", async (req, res) => {
   const boards = await prisma.board.findMany({
     where: { archived, OR: [{ ownerId: req.userId }, { members: { some: { userId: req.userId } } }] },
     orderBy: { createdAt: "desc" },
-    include: { _count: { select: { lists: true } } },
+    include: { lists: { select: { _count: { select: { cards: true } } } } },
   });
-  res.json(boards.map(({ _count, ...b }) => ({ ...b, listCount: _count.lists })));
+  // Each tile shows "N lists · N cards".
+  res.json(
+    boards.map(({ lists, ...b }) => ({
+      ...b,
+      listCount: lists.length,
+      cardCount: lists.reduce((sum, l) => sum + l._count.cards, 0),
+    })),
+  );
 });
 
 router.post("/", async (req, res) => {

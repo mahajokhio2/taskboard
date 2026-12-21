@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link, Navigate, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "./auth.tsx";
 import { AuthPage } from "./pages/AuthPage.tsx";
 import { BoardsPage } from "./pages/BoardsPage.tsx";
@@ -8,17 +8,28 @@ import { AccountPage } from "./pages/AccountPage.tsx";
 
 function Header() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
   return (
     <header className="topbar">
       <Link to="/" className="brand">
-        <img src="/favicon.svg" alt="" width="24" height="24" /> Taskboard
+        <img src="/favicon.svg" alt="" width="28" height="28" /> <span className="brand-name">Taskboard</span>
       </Link>
       {user && (
         <nav className="topbar-nav">
+          {/* Searches board titles. Typing sends you to the boards page with ?q=... */}
+          <input
+            type="search"
+            className="topbar-search"
+            placeholder="Search boards"
+            aria-label="Search boards"
+            value={params.get("q") ?? ""}
+            onChange={(e) => navigate(e.target.value ? `/?q=${encodeURIComponent(e.target.value)}` : "/", { replace: true })}
+          />
           <Link to="/account" className="avatar" title={`${user.name} (account settings)`}>
             {initials(user.name)}
           </Link>
-          <button className="btn btn-ghost on-dark" onClick={logout}>
+          <button className="btn btn-ghost on-dark topbar-signout" onClick={logout}>
             Sign out
           </button>
         </nav>
