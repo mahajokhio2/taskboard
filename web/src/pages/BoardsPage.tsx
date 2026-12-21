@@ -57,7 +57,7 @@ export function BoardsPage() {
   return (
     <main className="page">
       <div className="page-head">
-        <h1>{showArchived ? "Archived boards" : "Your boards"}</h1>
+        <h1>{showArchived ? "Archived boards" : "My boards"}</h1>
         <select
           className="view-select"
           aria-label="Which boards to show"
