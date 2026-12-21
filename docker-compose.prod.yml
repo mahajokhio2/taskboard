@@ -12,18 +12,23 @@ services:
   web:
     build: !reset null
     image: ${WEB_IMAGE:?set WEB_IMAGE in .env}
-    # No public port: only the Cloudflare tunnel reaches the app.
-    ports: !reset []
+    # Not public: bound to the server's own loopback address only. Before the tunnel exists you can
+    # view it through SSH (ssh -L 8080:localhost:8080 ...); afterwards only the Cloudflare tunnel reaches it.
+    ports: !override
+      - "127.0.0.1:8080:80"
 
   db:
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
 
+  # Level 3. Starts only when .env has COMPOSE_PROFILES=tunnel (and the tunnel token),
+  # so Level 2 can be deployed and checked first.
   cloudflared:
+    profiles: ["tunnel"]
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env}
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
     depends_on:
       - web

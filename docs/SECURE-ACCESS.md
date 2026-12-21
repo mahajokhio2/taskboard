@@ -12,7 +12,7 @@ The server itself has no public web ports. The `cloudflared` container makes an 
 1. Add your domain to a free Cloudflare account (Cloudflare walks you through changing the domain's nameservers).
 2. Open **Zero Trust** in the Cloudflare dashboard and choose the Free plan.
 3. Go to **Networks → Tunnels → Create a tunnel**, choose **Cloudflared**, and name it `taskboard`.
-4. Copy the tunnel token from the install command shown (the long string after `--token`). Put it in the server's `.env` as `CLOUDFLARE_TUNNEL_TOKEN`. Don't commit it.
+4. Copy the tunnel token from the install command shown (the long string after `--token`). Put it in the server's `.env` as `CLOUDFLARE_TUNNEL_TOKEN`, and add the line `COMPOSE_PROFILES=tunnel` so the `cloudflared` container starts. Don't commit either.
 5. Add a **public hostname**: subdomain `board`, your domain, service type `HTTP`, URL `web:80`. (`web` is the container name inside Docker Compose.)
 6. Deploy (push to `main`, or run `deploy.sh` on the server). The tunnel shows as **Healthy** in the dashboard.
 

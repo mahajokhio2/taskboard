@@ -56,7 +56,7 @@ Every image is tagged with its commit, so any version can be redeployed.
    SEED_DEMO_DATA=true
    API_IMAGE=ghcr.io/<github-username>/taskboard-api:latest
    WEB_IMAGE=ghcr.io/<github-username>/taskboard-web:latest
-   CLOUDFLARE_TUNNEL_TOKEN=<from docs/SECURE-ACCESS.md>
+   # Level 3 adds: COMPOSE_PROFILES=tunnel and CLOUDFLARE_TUNNEL_TOKEN=... (see SECURE-ACCESS.md)
    ```
 
 4. **Create a deploy key** so GitHub Actions can log in. On your own computer:
@@ -79,6 +79,12 @@ Every image is tagged with its commit, so any version can be redeployed.
 6. **Turn on deploys.** Settings → Secrets and variables → Actions → Variables → New repository variable `DEPLOY_ENABLED` = `true`. (Until then, the pipeline only runs the tests, so it stays green before the server exists.)
 
 7. **Push to `main`.** The pipeline builds and deploys. Watch it under the repo's Actions tab.
+
+8. **Check it privately.** The app listens only on the server's own `127.0.0.1:8080`. From your computer, forward that port over SSH, then open http://localhost:8080 in Chrome:
+
+   ```bash
+   ssh -i <key> -L 8080:localhost:8080 ubuntu@<server-ip>
+   ```
 
 ## Showing a change go through the pipeline
 
