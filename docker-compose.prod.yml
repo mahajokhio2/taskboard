@@ -22,6 +22,7 @@ services:
       - "127.0.0.1:8080:80"
 
   db:
+    ports: !reset [] # no database port on the server, not even on loopback
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
 

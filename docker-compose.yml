@@ -7,6 +7,10 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-taskboard}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-taskboard}
       POSTGRES_DB: ${POSTGRES_DB:-taskboard}
+    # Published on this computer only (127.0.0.1), on 5433 so it doesn't clash with a local Postgres.
+    # Lets tools like Prisma Studio connect; production removes it.
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data # data survives restarts and rebuilds
     healthcheck:
