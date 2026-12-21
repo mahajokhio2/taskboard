@@ -142,10 +142,37 @@ All settings are environment variables; see [`.env.example`](.env.example). Secr
 | `SEED_DEMO_DATA` | Create the demo account and board on first start |
 | `CLOUDFLARE_TUNNEL_TOKEN` | Production only: connects the server to Cloudflare |
 
-## Deployment and secure access
+## Deployment (Level 2)
 
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Oracle Cloud server, GitHub Actions pipeline, rollbacks
-- [docs/SECURE-ACCESS.md](docs/SECURE-ACCESS.md): Cloudflare Tunnel, Cloudflare Access login, proving unauthorised users are blocked
+**Infrastructure:** one Oracle Cloud Linux VM (AMD `VM.Standard.E5.Flex`, 1 OCPU, 8 GB, Ubuntu 24.04) runs the same Docker Compose stack as local development. It's paid from Oracle's free-trial credit for now, because Oracle's Always Free Arm VMs had no capacity in the Australian region. The long-term, zero-cost home is that Always Free Arm VM: only the image architecture changes (add `linux/arm64` to the pipeline). Images are stored in GitHub Container Registry.
+
+**Pipeline** ([`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml)):
+
+```
+push / pull request → test job: type-check, API tests on a real Postgres, web tests, web build
+push to main        → build-and-deploy job: build amd64 images → push to ghcr.io tagged with the commit
+                      → SSH to the VM → infra/deploy.sh pulls them, restarts, waits for /api/health
+```
+
+**Key steps** (full walkthrough in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)):
+
+1. Create the VM (Ubuntu, AMD shape, SSH key) and install Docker: `curl -fsSL https://get.docker.com | sudo sh`.
+2. Create `~/taskboard/.env` on the VM with the production secrets (database password, `JWT_SECRET`, image names). It never goes in Git.
+3. Make a deploy-only SSH key, add its public half to the VM's `authorized_keys`.
+4. In GitHub, add the `production` environment secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, and the repository variable `DEPLOY_ENABLED=true`.
+5. Push to `main` (or Actions → CI/CD → Run workflow). Every later push deploys automatically.
+
+**Rollback:** every image is tagged with its commit, so on the VM: `bash deploy.sh ghcr.io/<owner>/taskboard-api:<sha> ghcr.io/<owner>/taskboard-web:<sha>`.
+
+## Secure access (Level 3)
+
+The VM has no public web port: the app listens only on the server's own `127.0.0.1`. A `cloudflared` container opens an **outbound** tunnel to Cloudflare, and **Cloudflare Access** sits in front of the URL: only emails on the allow list receive a one-time login code. The app's own sign-in then decides which boards each person can see.
+
+1. Add a domain to a free Cloudflare account and enable Zero Trust (free plan, up to 50 users).
+2. Create a tunnel, put its token in the VM's `.env` as `CLOUDFLARE_TUNNEL_TOKEN` with `COMPOSE_PROFILES=tunnel`, and route a hostname to `http://web:80`.
+3. Add a self-hosted Access application for that hostname with an **Allow** policy listing the permitted emails and One-time PIN login.
+
+Managing access (add or remove people, see logins) and how to prove that unauthorised users are blocked: [docs/SECURE-ACCESS.md](docs/SECURE-ACCESS.md).
 
 ## Security
 
