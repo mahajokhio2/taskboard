@@ -23,6 +23,11 @@ export const config = {
   cookieSecure: env.COOKIE_SECURE === "true",
   // Set to "false" to stop public sign-ups once your team has accounts.
   allowRegistration: env.ALLOW_REGISTRATION !== "false",
+  // Show the demo account's email and password on the sign-in page. Turn off on a public URL.
+  showDemoLogin: env.SHOW_DEMO_LOGIN !== "false",
+  // How many proxies sit in front of the API (Nginx = 1; Cloudflare tunnel + Nginx = 2), so the
+  // rate limiter sees each visitor's real IP address instead of the proxy's.
+  trustProxyHops: Number(env.TRUST_PROXY_HOPS ?? 1),
   // Sign-in / sign-up attempts allowed per IP address per 15 minutes.
   authRateLimit: Number(env.AUTH_RATE_LIMIT ?? 20),
 };

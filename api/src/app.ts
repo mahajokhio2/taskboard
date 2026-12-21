@@ -17,7 +17,7 @@ import { router as usersRouter } from "./routes/users.js";
 /** Builds the Express app. Kept separate from server.js so tests can use it without opening a port. */
 export function createApp() {
   const app = express();
-  app.set("trust proxy", 1); // behind Nginx / Cloudflare: use the real client IP for rate limiting
+  app.set("trust proxy", config.trustProxyHops); // behind Nginx (and the tunnel): use the real client IP for rate limiting
   app.use(helmet());
   app.use(express.json({ limit: "100kb" }));
   app.use(cookieParser());
@@ -38,6 +38,11 @@ export function createApp() {
   app.get("/api/health", async (_req, res) => {
     await prisma.$queryRaw`SELECT 1`;
     res.json({ status: "ok" });
+  });
+
+  // Public settings the sign-in page needs (whether sign-up is open, whether to show the demo login).
+  app.get("/api/config", (_req, res) => {
+    res.json({ allowRegistration: config.allowRegistration, showDemoLogin: config.showDemoLogin });
   });
 
   app.use("/api/auth", authRouter);

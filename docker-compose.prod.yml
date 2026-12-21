@@ -7,7 +7,11 @@ services:
     image: ${API_IMAGE:?set API_IMAGE in .env}
     environment:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
-      COOKIE_SECURE: "true"
+      COOKIE_SECURE: "true" # the tunnel URL is HTTPS, so the login cookie is only sent encrypted
+      # Closed by default on the internet: accounts are created on the server (see SECURE-ACCESS.md).
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-false}
+      SHOW_DEMO_LOGIN: "false"
+      TRUST_PROXY_HOPS: "2" # Cloudflare tunnel + Nginx
 
   web:
     build: !reset null
@@ -21,13 +25,18 @@ services:
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
 
-  # Level 3. Starts only when .env has COMPOSE_PROFILES=tunnel (and the tunnel token),
-  # so Level 2 can be deployed and checked first.
+  # Level 3: the secure tunnel. cloudflared makes an OUTBOUND connection to Cloudflare, so the
+  # server needs no open web port. By default it runs a free "quick tunnel": no account or domain,
+  # and Cloudflare prints a random https://<words>.trycloudflare.com address in this container's log:
+  #   docker compose -f docker-compose.yml -f docker-compose.prod.yml logs cloudflared | grep trycloudflare
+  # The address changes whenever this container is recreated.
+  # Upgrade (named tunnel on your own domain, with Cloudflare Access): set in .env
+  #   CLOUDFLARED_COMMAND=tunnel --no-autoupdate run
+  #   CLOUDFLARE_TUNNEL_TOKEN=<token from the Cloudflare dashboard>
   cloudflared:
-    profiles: ["tunnel"]
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
-    command: tunnel --no-autoupdate run
+    command: ${CLOUDFLARED_COMMAND:-tunnel --no-autoupdate --url http://web:80}
     environment:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
     depends_on:

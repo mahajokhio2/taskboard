@@ -54,3 +54,10 @@ describe("authentication", () => {
     await request(app).post("/api/auth/login").send({ email, password: "password123" }).expect(401);
   });
 });
+
+describe("public config", () => {
+  it("tells the sign-in page whether sign-up is open", async () => {
+    const res = await request(app).get("/api/config").expect(200);
+    expect(res.body).toEqual({ allowRegistration: true, showDemoLogin: true });
+  });
+});

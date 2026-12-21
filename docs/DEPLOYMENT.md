@@ -9,8 +9,8 @@ The app runs on a single Linux server with Docker Compose: the same `web`, `api`
 | Server | Oracle Cloud, AMD x86 VM `VM.Standard.E5.Flex` (or `E4.Flex`), 1 OCPU, 8 GB, Ubuntu | Paid from the Oracle free-trial credit (a few cents an hour) |
 | Container images | GitHub Container Registry (`ghcr.io`), private | Free |
 | CI/CD | GitHub Actions | Free at this size |
-| Tunnel + login wall | Cloudflare Tunnel + Cloudflare Access (Zero Trust free plan, up to 50 users) | Free |
-| Domain | Any registrar, added to Cloudflare | About $10 a year |
+| Tunnel | Cloudflare quick tunnel (`trycloudflare.com`), no account or domain | Free |
+| Production upgrade (optional) | Named tunnel + Cloudflare Access on your own domain | Free plan, plus about $10 a year for a domain |
 
 **Why an AMD VM on trial credit, not the Always Free Arm VM:** the plan was Oracle's Always Free Ampere (Arm) VM, but Oracle had no free Arm capacity in the Australian region, which has a single availability domain, so it couldn't be created. An AMD x86 VM is available straight away and is billed against the free-trial credit. The long-term, zero-cost option is to move to the Always Free Arm shape when capacity frees up: the app itself doesn't change, only the image architecture (add `linux/arm64` back to the pipeline).
 
@@ -52,11 +52,10 @@ Every image is tagged with its commit, so any version can be redeployed.
    POSTGRES_DB=taskboard
    JWT_SECRET=<output of: openssl rand -hex 32>
    COOKIE_SECURE=true
-   ALLOW_REGISTRATION=true
+   ALLOW_REGISTRATION=false
    SEED_DEMO_DATA=true
    API_IMAGE=ghcr.io/<github-username>/taskboard-api:latest
    WEB_IMAGE=ghcr.io/<github-username>/taskboard-web:latest
-   # Level 3 adds: COMPOSE_PROFILES=tunnel and CLOUDFLARE_TUNNEL_TOKEN=... (see SECURE-ACCESS.md)
    ```
 
 4. **Create a deploy key** so GitHub Actions can log in. On your own computer:

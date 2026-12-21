@@ -45,7 +45,7 @@ The demo board is created on first start. Your data is kept in a Docker volume, 
 ## Architecture
 
 ```
-Browser ──HTTPS──> Cloudflare Access ──tunnel──> cloudflared ──> web (Nginx + React) ──/api──> api (Express) ──> db (PostgreSQL)
+Browser ──HTTPS──> Cloudflare ──tunnel──> cloudflared ──> web (Nginx + React) ──/api──> api (Express) ──> db (PostgreSQL)
 ```
 
 | Folder | What it is |
@@ -140,7 +140,9 @@ All settings are environment variables; see [`.env.example`](.env.example). Secr
 | `COOKIE_SECURE` | `true` behind HTTPS so the login cookie is only sent encrypted |
 | `ALLOW_REGISTRATION` | `false` turns off public sign-up |
 | `SEED_DEMO_DATA` | Create the demo account and board on first start |
-| `CLOUDFLARE_TUNNEL_TOKEN` | Production only: connects the server to Cloudflare |
+| `SHOW_DEMO_LOGIN` | Show the demo email and password on the sign-in page (off in production) |
+| `TRUST_PROXY_HOPS` | Proxies in front of the API, for real client IPs in rate limiting (1 locally, 2 behind the tunnel) |
+| `CLOUDFLARED_COMMAND`, `CLOUDFLARE_TUNNEL_TOKEN` | Production only: switch from the quick tunnel to a named tunnel |
 
 ## Deployment (Level 2)
 
@@ -166,13 +168,13 @@ push to main        → build-and-deploy job: build amd64 images → push to ghc
 
 ## Secure access (Level 3)
 
-The VM has no public web port: the app listens only on the server's own `127.0.0.1`. A `cloudflared` container opens an **outbound** tunnel to Cloudflare, and **Cloudflare Access** sits in front of the URL: only emails on the allow list receive a one-time login code. The app's own sign-in then decides which boards each person can see.
+The VM has no public web port: the app listens only on the server's own `127.0.0.1`. A `cloudflared` container opens an **outbound** Cloudflare Tunnel, and visitors reach the app at a free `https://<words>.trycloudflare.com` address (a Cloudflare "quick tunnel", no domain needed). Authentication is the app's own sign-in, with **public sign-up switched off** in production, so only accounts created on the server can get in.
 
-1. Add a domain to a free Cloudflare account and enable Zero Trust (free plan, up to 50 users).
-2. Create a tunnel, put its token in the VM's `.env` as `CLOUDFLARE_TUNNEL_TOKEN` with `COMPOSE_PROFILES=tunnel`, and route a hostname to `http://web:80`.
-3. Add a self-hosted Access application for that hostname with an **Allow** policy listing the permitted emails and One-time PIN login.
+1. Deploy as above; `cloudflared` starts with the stack.
+2. Read the address: `docker compose -f docker-compose.yml -f docker-compose.prod.yml logs cloudflared | grep trycloudflare`. It changes if that container is recreated.
+3. Create accounts on the server: `docker compose ... exec api node dist/src/cli/set-user.js person@example.com "Name"` (prompts for the password).
 
-Managing access (add or remove people, see logins) and how to prove that unauthorised users are blocked: [docs/SECURE-ACCESS.md](docs/SECURE-ACCESS.md).
+Production upgrade: a named tunnel on your own domain with **Cloudflare Access** in front, so strangers are stopped at Cloudflare before reaching the app. Two `.env` lines switch it over. Setup, access management, and how to prove that unauthorised users are refused: [docs/SECURE-ACCESS.md](docs/SECURE-ACCESS.md).
 
 ## Security
 
@@ -183,4 +185,4 @@ Managing access (add or remove people, see logins) and how to prove that unautho
 - Every board, list and card route checks membership
 - Helmet security headers; generic 500 errors (details stay in logs)
 - API container runs as a non-root user
-- In production, no public ports: only Cloudflare reaches the app, behind Cloudflare Access
+- In production, no public web ports: only the Cloudflare tunnel reaches the app, and public sign-up is off
