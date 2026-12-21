@@ -40,14 +40,15 @@ jobs:
             api/package-lock.json
             web/package-lock.json
 
-      - name: API - install, migrate, test
+      - name: API - install, type-check, migrate, test
         working-directory: api
         run: |
           npm ci
+          npm run typecheck
           npx prisma migrate deploy
           npm test
 
-      - name: Web - install, test, build
+      - name: Web - install, test, type-check and build
         working-directory: web
         run: |
           npm ci
