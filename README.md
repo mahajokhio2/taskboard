@@ -20,6 +20,8 @@ Open **http://localhost:8080** and sign in with the demo account:
 - Email: `demo@taskboard.dev`
 - Password: `demo1234`
 
+Local demo only. The live site uses different credentials.
+
 The demo board is created on first start. Your data is kept in a Docker volume, so it survives restarts.
 
 | Command | What it does |
