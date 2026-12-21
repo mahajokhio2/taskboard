@@ -155,7 +155,7 @@ SELECT "createdAt", type, message FROM "Activity" ORDER BY "createdAt" DESC LIMI
 
 Type `\q` to quit. **Production is read-only by convention:** look, but change data through the app or `set-user.js`, never by hand-written `UPDATE`/`DELETE`. Take a backup first if you ever must (`pg_dump`, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
-**Prisma Studio** (a browser view of the tables, local only). The local stack publishes Postgres on `127.0.0.1:5433`. Needs Node.js 22+:
+**Prisma Studio** (a browser view of the tables, local only). The local stack publishes Postgres on `127.0.0.1:5433`, reachable only from your own computer. Set `DB_PORT` in `.env` to use another port, and restart with `docker compose up -d` after pulling this change. If you made your own `docker-compose.override.yml` to publish the database, you can delete it. Needs Node.js 22+:
 
 ```bash
 cd api
