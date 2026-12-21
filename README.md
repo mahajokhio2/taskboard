@@ -129,6 +129,42 @@ npm test
 
 API tests cover sign-up and sign-in, account changes, board access rules (a stranger gets 403), list and card CRUD, moving cards between lists, comments, labels, checklists, assignees, search and validation errors. CI runs all of them on every push.
 
+## Inspecting the database
+
+Open a SQL prompt inside the database container (no extra tools needed):
+
+```bash
+# Local
+docker compose exec db psql -U taskboard -d taskboard
+
+# On the server
+cd ~/taskboard
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec db psql -U taskboard -d taskboard
+```
+
+Prisma creates tables named after the models, with capital letters, so quote them:
+
+```sql
+\dt                                                   -- list the tables
+SELECT id, email, name FROM "User";                   -- accounts (password hashes are never worth selecting)
+SELECT b.title, COUNT(c.id) AS cards
+  FROM "Board" b LEFT JOIN "List" l ON l."boardId" = b.id LEFT JOIN "Card" c ON c."listId" = l.id
+  GROUP BY b.title;                                   -- cards per board
+SELECT "createdAt", type, message FROM "Activity" ORDER BY "createdAt" DESC LIMIT 10;   -- recent activity
+```
+
+Type `\q` to quit. **Production is read-only by convention:** look, but change data through the app or `set-user.js`, never by hand-written `UPDATE`/`DELETE`. Take a backup first if you ever must (`pg_dump`, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+
+**Prisma Studio** (a browser view of the tables, local only). The local stack publishes Postgres on `127.0.0.1:5433`, reachable only from your own computer. Set `DB_PORT` in `.env` to use another port, and restart with `docker compose up -d` after pulling this change. If you made your own `docker-compose.override.yml` to publish the database, you can delete it. Needs Node.js 22+:
+
+```bash
+cd api
+npm install
+DATABASE_URL=postgresql://taskboard:taskboard@localhost:5433/taskboard npx prisma studio
+```
+
+On newer npm versions that block install scripts by default, Prisma's engines may not be set up. If Studio complains, run `npm install-scripts approve prisma @prisma/client @prisma/engines` and then `npm rebuild`. The server has no database port at all, so Studio is not used in production.
+
 ## Configuration
 
 All settings are environment variables; see [`.env.example`](.env.example). Secrets never go in the code or the repo.
