@@ -1,0 +1,29 @@
+# Production overrides, used on the server together with docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Images come from GitHub Container Registry (built by CI) instead of being built on the server.
+services:
+  api:
+    build: !reset null
+    image: ${API_IMAGE:?set API_IMAGE in .env}
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      COOKIE_SECURE: "true"
+
+  web:
+    build: !reset null
+    image: ${WEB_IMAGE:?set WEB_IMAGE in .env}
+    # No public port: only the Cloudflare tunnel reaches the app.
+    ports: !reset []
+
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    depends_on:
+      - web
