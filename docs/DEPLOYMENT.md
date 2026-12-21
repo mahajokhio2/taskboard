@@ -74,7 +74,9 @@ Every image is tagged with its commit, so any version can be redeployed.
    | `DEPLOY_SSH_KEY` | Contents of `taskboard_deploy` (the private key) |
    | `DEPLOY_KNOWN_HOSTS` | Output of `ssh-keyscan` |
 
-6. **Push to `main`.** The pipeline builds and deploys. Watch it under the repo's Actions tab.
+6. **Turn on deploys.** Settings → Secrets and variables → Actions → Variables → New repository variable `DEPLOY_ENABLED` = `true`. (Until then, the pipeline only runs the tests, so it stays green before the server exists.)
+
+7. **Push to `main`.** The pipeline builds and deploys. Watch it under the repo's Actions tab.
 
 ## Showing a change go through the pipeline
 

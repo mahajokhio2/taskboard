@@ -57,7 +57,8 @@ jobs:
 
   build-and-deploy:
     needs: test
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # Runs only once the server is set up: set the repository variable DEPLOY_ENABLED to "true".
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: production
     permissions:
